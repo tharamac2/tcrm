@@ -21,6 +21,13 @@ from app.api.v1 import (
     analytics, workflows, leaves, attendance_api, performance_reviews,
     webhooks_api, recurring_deals, proposals, payment_logs,
 )
+from app.api.v1 import (
+    chatbot, smart_assign, sentiment, deal_prediction,
+    products, documents, task_comments, shared_notes, deal_approvals,
+    qr_codes, two_factor, notification_settings, booking, esignature,
+    surveys, dashboard_builder, comparison_reports, email_tracking,
+    google_calendar, team_availability,
+)
 
 logger = structlog.get_logger()
 
@@ -108,7 +115,29 @@ app.include_router(recurring_deals.router, prefix=PREFIX)
 app.include_router(proposals.router, prefix=PREFIX)
 app.include_router(payment_logs.router, prefix=PREFIX)
 
+# v4 feature routers
+app.include_router(chatbot.router, prefix=PREFIX)
+app.include_router(smart_assign.router, prefix=PREFIX)
+app.include_router(sentiment.router, prefix=PREFIX)
+app.include_router(deal_prediction.router, prefix=PREFIX)
+app.include_router(products.router, prefix=PREFIX)
+app.include_router(documents.router, prefix=PREFIX)
+app.include_router(task_comments.router, prefix=PREFIX)
+app.include_router(shared_notes.router, prefix=PREFIX)
+app.include_router(deal_approvals.router, prefix=PREFIX)
+app.include_router(qr_codes.router, prefix=PREFIX)
+app.include_router(two_factor.router, prefix=PREFIX)
+app.include_router(notification_settings.router, prefix=PREFIX)
+app.include_router(booking.router, prefix=PREFIX)
+app.include_router(esignature.router, prefix=PREFIX)
+app.include_router(surveys.router, prefix=PREFIX)
+app.include_router(dashboard_builder.router, prefix=PREFIX)
+app.include_router(comparison_reports.router, prefix=PREFIX)
+app.include_router(email_tracking.router, prefix=PREFIX)
+app.include_router(google_calendar.router, prefix=PREFIX)
+app.include_router(team_availability.router, prefix=PREFIX)
+
 
 @app.get("/health")
 async def health() -> dict:
-    return {"status": "ok", "app": settings.APP_NAME, "version": "3.0.0"}
+    return {"status": "ok", "app": settings.APP_NAME, "version": "4.0.0"}

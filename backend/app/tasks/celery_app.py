@@ -6,7 +6,7 @@ celery_app = Celery(
     "tharamac_crm",
     broker=settings.CELERY_BROKER_URL,
     backend=settings.CELERY_RESULT_BACKEND,
-    include=["app.tasks.escalation_checker", "app.tasks.email_sender", "app.tasks.automation_tasks"],
+    include=["app.tasks.escalation_checker", "app.tasks.email_sender", "app.tasks.automation_tasks", "app.tasks.scheduled_reports"],
 )
 
 celery_app.conf.update(
@@ -49,5 +49,9 @@ celery_app.conf.beat_schedule = {
     "recurring-deals-daily": {
         "task": "app.tasks.automation_tasks.process_recurring_deals",
         "schedule": crontab(hour=1, minute=0),
+    },
+    "weekly-report-monday": {
+        "task": "app.tasks.scheduled_reports.send_weekly_report",
+        "schedule": crontab(hour=2, minute=30, day_of_week=1),  # Monday 8AM IST = 2:30 UTC
     },
 }

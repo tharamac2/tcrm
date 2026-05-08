@@ -47,6 +47,18 @@ import RecurringDealsPage from '@/features/recurring-deals/RecurringDealsPage';
 import ProposalsPage from '@/features/proposals/ProposalsPage';
 import PaymentLogsPage from '@/features/payments/PaymentLogsPage';
 
+// v4 features
+import ProductCatalogPage from '@/features/products/ProductCatalogPage';
+import TwoFactorPage from '@/features/security/TwoFactorPage';
+import DealApprovalsPage from '@/features/deal-approvals/DealApprovalsPage';
+import ComparisonPage from '@/features/comparison/ComparisonPage';
+import TeamAvailabilityPage from '@/features/team/TeamAvailabilityPage';
+import NotificationSettingsPageV4 from '@/features/notification-settings/NotificationSettingsPage';
+import QRPage from '@/features/qr/QRPage';
+import BookingManagePage from '@/features/booking/BookingManagePage';
+import EmailTrackingPage from '@/features/email-tracking/EmailTrackingPage';
+import DashboardBuilderPage from '@/features/dashboard-builder/DashboardBuilderPage';
+
 export default function App() {
   return (
     <Provider store={store}>
@@ -107,6 +119,18 @@ export default function App() {
             <Route path="leaves" element={<LeavesPage />} />
             <Route path="attendance" element={<AttendancePage />} />
             <Route path="performance" element={<PerformanceReviewsPage />} />
+
+            {/* v4 — AI & Intelligence */}
+            <Route path="products" element={<ProductCatalogPage />} />
+            <Route path="2fa" element={<TwoFactorPage />} />
+            <Route path="deal-approvals" element={<ProtectedRoute minLevel={2}><DealApprovalsPage /></ProtectedRoute>} />
+            <Route path="comparison" element={<ProtectedRoute minLevel={2}><ComparisonPage /></ProtectedRoute>} />
+            <Route path="team-availability" element={<ProtectedRoute minLevel={2}><TeamAvailabilityPage /></ProtectedRoute>} />
+            <Route path="notification-settings" element={<NotificationSettingsPageV4 />} />
+            <Route path="qr" element={<QRPage />} />
+            <Route path="booking" element={<BookingManagePage />} />
+            <Route path="email-tracking" element={<EmailTrackingPage />} />
+            <Route path="dashboard-builder" element={<DashboardBuilderPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>

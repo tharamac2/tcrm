@@ -11,6 +11,7 @@ import { useNotifications } from '@/hooks/useNotifications';
 import { toggleTheme } from '@/store/themeSlice';
 import { KeyboardShortcuts } from '@/components/shared/KeyboardShortcuts';
 import { QuickAddFAB } from '@/components/shared/QuickAddFAB';
+import { ChatbotWidget } from '@/components/shared/ChatbotWidget';
 import type { RootState } from '@/store';
 import toast from 'react-hot-toast';
 
@@ -52,19 +53,30 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/leaves', label: 'Leaves', icon: <Calendar className="w-4 h-4" />, group: 'hr' },
   { to: '/attendance', label: 'Attendance', icon: <CheckSquare className="w-4 h-4" />, group: 'hr' },
   { to: '/performance', label: 'Reviews', icon: <Trophy className="w-4 h-4" />, minLevel: 2, group: 'hr' },
+  { to: '/team-availability', label: 'Team Status', icon: <Users className="w-4 h-4" />, minLevel: 2, group: 'hr' },
   // Admin
   { to: '/email-templates', label: 'Email Templates', icon: <MessageSquare className="w-4 h-4" />, minLevel: 2, group: 'admin' },
   { to: '/workflows', label: 'Workflows', icon: <Settings className="w-4 h-4" />, minLevel: 2, group: 'admin' },
   { to: '/reports', label: 'Reports', icon: <BarChart3 className="w-4 h-4" />, minLevel: 2, group: 'admin' },
+  { to: '/comparison', label: 'Comparison', icon: <BarChart3 className="w-4 h-4" />, minLevel: 2, group: 'admin' },
+  { to: '/dashboard-builder', label: 'My Dashboard', icon: <LayoutDashboard className="w-4 h-4" />, group: 'admin' },
   { to: '/users', label: 'Users', icon: <Users className="w-4 h-4" />, minLevel: 3, group: 'admin' },
+  { to: '/deal-approvals', label: 'Deal Approvals', icon: <CheckSquare className="w-4 h-4" />, minLevel: 2, group: 'admin' },
   { to: '/audit', label: 'Audit Log', icon: <Shield className="w-4 h-4" />, minLevel: 3, group: 'admin' },
   { to: '/webhooks', label: 'Webhooks', icon: <Settings className="w-4 h-4" />, minLevel: 3, group: 'admin' },
   { to: '/settings', label: 'Settings', icon: <Settings className="w-4 h-4" />, minLevel: 3, group: 'admin' },
+  // Tools
+  { to: '/products', label: 'Product Catalog', icon: <Briefcase className="w-4 h-4" />, group: 'tools' },
+  { to: '/booking', label: 'Booking Page', icon: <Calendar className="w-4 h-4" />, group: 'tools' },
+  { to: '/qr', label: 'QR Generator', icon: <Shield className="w-4 h-4" />, group: 'tools' },
+  { to: '/email-tracking', label: 'Email Tracking', icon: <MessageSquare className="w-4 h-4" />, group: 'tools' },
+  { to: '/2fa', label: '2FA Security', icon: <Shield className="w-4 h-4" />, group: 'tools' },
+  { to: '/notification-settings', label: 'Alert Settings', icon: <Bell className="w-4 h-4" />, group: 'tools' },
 ];
 
 const GROUP_LABELS: Record<string, string> = {
   main: 'Overview', sales: 'Sales', work: 'Productivity',
-  comms: 'Communication', hr: 'HR & People', admin: 'Administration',
+  comms: 'Communication', hr: 'HR & People', admin: 'Administration', tools: 'Tools',
 };
 
 export default function DashboardLayout() {
@@ -191,6 +203,7 @@ export default function DashboardLayout() {
         </main>
       </div>
       <KeyboardShortcuts />
+      <ChatbotWidget />
       <QuickAddFAB />
     </div>
   );
