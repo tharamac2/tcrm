@@ -42,7 +42,7 @@ async def lifespan(app: FastAPI):
     logger.info("Database connections closed")
 
 
-app = FastAPI(title=settings.APP_NAME, version="2.0.0", lifespan=lifespan)
+app = FastAPI(title=settings.APP_NAME, version="4.0.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -52,9 +52,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Serve uploaded avatars as static files
+# Serve uploaded files as static files (avatars, documents)
 UPLOAD_DIR = os.path.join(os.path.dirname(__file__), "..", "uploads")
 os.makedirs(os.path.join(UPLOAD_DIR, "avatars"), exist_ok=True)
+os.makedirs(os.path.join(UPLOAD_DIR, "documents"), exist_ok=True)
 app.mount("/uploads", StaticFiles(directory=UPLOAD_DIR), name="uploads")
 
 

@@ -44,7 +44,13 @@ mysql.log
 backend/uploads/avatars/*
 !backend/uploads/avatars/.gitkeep
 
+# Uploads (user-generated content)
+backend/uploads/documents/*
+!backend/uploads/documents/.gitkeep
+
 # Python write scripts (dev utilities)
 write_frontend.py
 write_frontend_v3.py
+write_frontend_v4.py
+write_backend_v4.py
 .claude/

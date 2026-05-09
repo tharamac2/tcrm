@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, Download, CheckCircle2 } from 'lucide-react';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { Table } from '@/components/ui/Table';
@@ -8,6 +8,19 @@ import { Pagination } from '@/components/shared/Pagination';
 import { Modal } from '@/components/ui/Modal';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
+import { DocumentManager } from '@/components/shared/DocumentManager';
+
+const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
+
+function downloadInvoice(dealId: string, invoiceNumber: string | null) {
+  const token = localStorage.getItem('access_token');
+  const filename = `invoice-${invoiceNumber ?? dealId.slice(0, 8)}.pdf`;
+  fetch(`${BASE_URL}/api/v1/exports/deals/${dealId}/invoice`, {
+    headers: { Authorization: `Bearer ${token ?? ''}` },
+  }).then(r => r.blob()).then(blob => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; a.click();
+  });
+}
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -102,7 +115,25 @@ export default function DealsPage() {
     { key: 'invoice_number', header: 'Invoice', render: (r: Deal) => r.invoice_number ?? '—' },
     { key: 'payment_due_date', header: 'Due Date', render: (r: Deal) => formatDate(r.payment_due_date) },
     { key: 'owner_name', header: 'Owner', render: (r: Deal) => r.owner_name ?? '—' },
+    {
+      key: 'actions', header: '',
+      render: (r: Deal) => (
+        <div className="flex gap-1" onClick={e => e.stopPropagation()}>
+          <button title="Download Invoice" onClick={() => downloadInvoice(r.id, r.invoice_number)}
+            className="p-1.5 text-gray-400 hover:text-primary-600 transition-colors">
+            <Download className="w-4 h-4" />
+          </button>
+          <button title="Request Approval" onClick={async () => {
+            try { await api.post('/deal-approvals', { deal_id: r.id }); toast.success('Approval requested'); }
+            catch { toast.error('Failed to request approval'); }
+          }} className="p-1.5 text-gray-400 hover:text-yellow-600 transition-colors">
+            <CheckCircle2 className="w-4 h-4" />
+          </button>
+        </div>
+      ),
+    },
   ];
+  const [selectedDealId, setSelectedDealId] = useState<string | null>(null);
 
   return (
     <div>
@@ -149,6 +180,11 @@ export default function DealsPage() {
             <Button type="submit" loading={isSubmitting}>Create Deal</Button>
           </div>
         </form>
+      </Modal>
+
+      {/* Deal Documents Drawer */}
+      <Modal isOpen={!!selectedDealId} onClose={() => setSelectedDealId(null)} title="Deal Documents" size="md">
+        {selectedDealId && <DocumentManager entityType="deal" entityId={selectedDealId} />}
       </Modal>
     </div>
   );

@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Phone, Mail, Building2, MapPin, Calendar } from 'lucide-react';
+import { ArrowLeft, Phone, Mail, Building2, MapPin, Calendar, Send } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Spinner } from '@/components/ui/Spinner';
+import { Modal } from '@/components/ui/Modal';
+import { Input } from '@/components/ui/Input';
+import { DocumentManager } from '@/components/shared/DocumentManager';
 import { formatDate, formatDateTime, timeAgo } from '@/utils/helpers';
 import api from '@/utils/api';
 import type { Lead, CallLog } from '@/types';
@@ -16,10 +19,14 @@ export default function LeadDetailPage() {
   const [lead, setLead] = useState<Lead | null>(null);
   const [callLogs, setCallLogs] = useState<CallLog[]>([]);
   const [timeline, setTimeline] = useState<Array<{ id: string; action: string; created_at: string; metadata: Record<string, unknown> }>>([]);
-  const [activeTab, setActiveTab] = useState<'call-logs' | 'tasks' | 'timeline' | 'notes'>('call-logs');
+  const [activeTab, setActiveTab] = useState<'call-logs' | 'tasks' | 'timeline' | 'notes' | 'documents' | 'email'>('call-logs');
   const [loading, setLoading] = useState(true);
   const [notes, setNotes] = useState('');
   const [savingNotes, setSavingNotes] = useState(false);
+  const [showEmailModal, setShowEmailModal] = useState(false);
+  const [emailSubject, setEmailSubject] = useState('');
+  const [emailBody, setEmailBody] = useState('');
+  const [sendingEmail, setSendingEmail] = useState(false);
 
   async function fetchLead() {
     if (!id) return;
@@ -56,6 +63,20 @@ export default function LeadDetailPage() {
     }
   }
 
+  async function sendEmail() {
+    if (!id || !emailSubject || !emailBody) { toast.error('Subject and body required'); return; }
+    setSendingEmail(true);
+    try {
+      await api.post('/email/send', { lead_id: id, subject: emailSubject, body: emailBody });
+      toast.success('Email sent!');
+      setShowEmailModal(false);
+      setEmailSubject(''); setEmailBody('');
+    } catch (err: unknown) {
+      const msg = (err as { response?: { data?: { detail?: { message?: string } } } }).response?.data?.detail?.message ?? 'Failed to send';
+      toast.error(msg);
+    } finally { setSendingEmail(false); }
+  }
+
   if (loading) return <div className="flex justify-center py-16"><Spinner size="lg" /></div>;
   if (!lead) return null;
 
@@ -64,6 +85,8 @@ export default function LeadDetailPage() {
     { id: 'tasks' as const, label: 'Tasks' },
     { id: 'timeline' as const, label: `Timeline (${timeline.length})` },
     { id: 'notes' as const, label: 'Notes' },
+    { id: 'documents' as const, label: 'Documents' },
+    { id: 'email' as const, label: 'Send Email' },
   ];
 
   return (
@@ -197,9 +220,55 @@ export default function LeadDetailPage() {
                 <Button onClick={saveNotes} loading={savingNotes} size="sm">Save Notes</Button>
               </div>
             )}
+
+            {activeTab === 'documents' && id && (
+              <DocumentManager entityType="lead" entityId={id} />
+            )}
+
+            {activeTab === 'email' && (
+              <div className="space-y-3">
+                {lead.email ? (
+                  <>
+                    <p className="text-sm text-gray-500">Send an email to <strong>{lead.email}</strong></p>
+                    <input
+                      type="text" value={emailSubject} onChange={e => setEmailSubject(e.target.value)}
+                      placeholder="Subject line"
+                      className="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    />
+                    <textarea
+                      value={emailBody} onChange={e => setEmailBody(e.target.value)}
+                      rows={6} placeholder="Write your email message..."
+                      className="block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500 resize-none"
+                    />
+                    <div className="flex justify-between items-center">
+                      <p className="text-xs text-gray-400">Email tracking pixel will be added automatically</p>
+                      <Button onClick={sendEmail} loading={sendingEmail} size="sm">
+                        <Send className="w-4 h-4" /> Send Email
+                      </Button>
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-sm text-gray-400 text-center py-8">This lead has no email address</p>
+                )}
+              </div>
+            )}
           </div>
         </Card>
       </div>
+
+      <Modal isOpen={showEmailModal} onClose={() => setShowEmailModal(false)} title="Send Email">
+        <div className="space-y-3">
+          <Input label="Subject" value={emailSubject} onChange={e => setEmailSubject(e.target.value)} />
+          <div>
+            <label className="text-sm font-medium text-gray-700">Body</label>
+            <textarea value={emailBody} onChange={e => setEmailBody(e.target.value)} rows={6} className="mt-1 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-500" />
+          </div>
+          <div className="flex justify-end gap-3">
+            <Button variant="secondary" onClick={() => setShowEmailModal(false)}>Cancel</Button>
+            <Button loading={sendingEmail} onClick={sendEmail}>Send</Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 }

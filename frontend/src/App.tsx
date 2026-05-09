@@ -47,6 +47,11 @@ import RecurringDealsPage from '@/features/recurring-deals/RecurringDealsPage';
 import ProposalsPage from '@/features/proposals/ProposalsPage';
 import PaymentLogsPage from '@/features/payments/PaymentLogsPage';
 
+// v4 public pages (no auth required)
+import PublicBookingPage from '@/features/booking/PublicBookingPage';
+import PublicSurveyPage from '@/features/surveys/PublicSurveyPage';
+import SignaturePage from '@/features/esignature/SignaturePage';
+
 // v4 features
 import ProductCatalogPage from '@/features/products/ProductCatalogPage';
 import TwoFactorPage from '@/features/security/TwoFactorPage';
@@ -65,6 +70,11 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+
+          {/* Public pages — no authentication required */}
+          <Route path="/book/:slug" element={<PublicBookingPage />} />
+          <Route path="/survey/:token" element={<PublicSurveyPage />} />
+          <Route path="/sign/:token" element={<SignaturePage />} />
           <Route
             path="/"
             element={

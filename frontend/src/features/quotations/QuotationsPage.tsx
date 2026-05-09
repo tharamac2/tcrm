@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Plus, Download } from 'lucide-react';
+import { Plus, Download, PenTool } from 'lucide-react';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { Table } from '@/components/ui/Table';
@@ -15,7 +15,7 @@ import { formatDate } from '@/utils/helpers';
 import toast from 'react-hot-toast';
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8000';
-interface Quote { id: string; quote_number: string; title: string; client_name: string; total: string; status: string; valid_until: string | null; created_at: string; }
+interface Quote { id: string; quote_number: string; title: string; client_name: string; client_email: string | null; total: string; status: string; valid_until: string | null; created_at: string; }
 
 const itemSchema = z.object({ description: z.string().min(1), qty: z.coerce.number().min(1).default(1), unit_price: z.coerce.number().min(0) });
 const schema = z.object({
@@ -39,6 +39,18 @@ export default function QuotationsPage() {
     setLoading(true);
     const res = await api.get<{ items: Quote[] }>('/quotations').finally(() => setLoading(false));
     setQuotes(res.data.items);
+  }
+
+  async function requestSignature(quoteId: string, clientEmail: string, clientName: string) {
+    try {
+      const res = await api.post<{ sign_url: string }>('/esignatures', {
+        entity_type: 'quotation', entity_id: quoteId,
+        signer_name: clientName, signer_email: clientEmail,
+      });
+      const signUrl = `${window.location.origin}${res.data.sign_url}`;
+      await navigator.clipboard.writeText(signUrl);
+      toast.success('Signature link copied to clipboard!');
+    } catch { toast.error('Failed to create signature request'); }
   }
 
   useEffect(() => { fetchQuotes(); }, []);
@@ -66,9 +78,16 @@ export default function QuotationsPage() {
     { key: 'status', header: 'Status', render: (r: Quote) => <Badge status={r.status} /> },
     { key: 'valid_until', header: 'Valid Until', render: (r: Quote) => formatDate(r.valid_until) },
     { key: 'actions', header: '', render: (r: Quote) => (
-      <Button size="sm" variant="ghost" onClick={(e) => { e.stopPropagation(); downloadPdf(r.id, r.quote_number); }}>
-        <Download className="w-3.5 h-3.5" /> PDF
-      </Button>
+      <div className="flex gap-1" onClick={e => e.stopPropagation()}>
+        <Button size="sm" variant="ghost" onClick={() => downloadPdf(r.id, r.quote_number)}>
+          <Download className="w-3.5 h-3.5" /> PDF
+        </Button>
+        <button title="Request e-Signature (copies link)"
+          onClick={() => requestSignature(r.id, r.client_email ?? '', r.client_name)}
+          className="p-1.5 text-gray-400 hover:text-primary-600 transition-colors">
+          <PenTool className="w-3.5 h-3.5" />
+        </button>
+      </div>
     )},
   ];
 

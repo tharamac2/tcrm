@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, MessageSquare } from 'lucide-react';
 import { PageHeader } from '@/components/shared/PageHeader';
 import { Button } from '@/components/ui/Button';
 import { Table } from '@/components/ui/Table';
@@ -8,6 +8,7 @@ import { Pagination } from '@/components/shared/Pagination';
 import { Modal } from '@/components/ui/Modal';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
+import { TaskComments } from '@/components/shared/TaskComments';
 import { FilterBar } from '@/components/shared/FilterBar';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -61,6 +62,7 @@ export default function TasksPage() {
   const [total, setTotal] = useState(0);
   const [hasNext, setHasNext] = useState(false);
   const [showForm, setShowForm] = useState(false);
+  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState('');
   const LIMIT = 20;
 
@@ -119,12 +121,18 @@ export default function TasksPage() {
     { key: 'assignee_name', header: 'Assigned To', render: (r: Task) => r.assignee_name ?? '—' },
     { key: 'due_date', header: 'Due', render: (r: Task) => formatDateTime(r.due_date) },
     {
-      key: 'actions', header: '', render: (r: Task) =>
-        r.status !== 'completed' ? (
-          <Button size="sm" variant="ghost" onClick={(e) => { e.stopPropagation(); updateStatus(r.id, 'completed'); }}>
-            Done
-          </Button>
-        ) : null,
+      key: 'actions', header: '',
+      render: (r: Task) => (
+        <div className="flex gap-1" onClick={e => e.stopPropagation()}>
+          {r.status !== 'completed' && (
+            <Button size="sm" variant="ghost" onClick={() => updateStatus(r.id, 'completed')}>Done</Button>
+          )}
+          <button title="Comments" onClick={() => setSelectedTaskId(r.id)}
+            className="p-1.5 text-gray-400 hover:text-primary-600 transition-colors">
+            <MessageSquare className="w-4 h-4" />
+          </button>
+        </div>
+      ),
     },
   ];
 
@@ -171,6 +179,10 @@ export default function TasksPage() {
             <Button type="submit" loading={isSubmitting}>Create Task</Button>
           </div>
         </form>
+      </Modal>
+
+      <Modal isOpen={!!selectedTaskId} onClose={() => setSelectedTaskId(null)} title="Task Comments" size="md">
+        {selectedTaskId && <TaskComments taskId={selectedTaskId} />}
       </Modal>
     </div>
   );
