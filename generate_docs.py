@@ -254,7 +254,7 @@ def build():
     add(Paragraph("Project Scope", H3))
 
     # Scope table — 3 cols: module | description | status
-    c1, c2, c3 = 3.8*cm, 10.2*cm, 1.7*cm
+    c1, c2, c3 = 3.8*cm, 9.7*cm, 2.2*cm
     scope_rows = [
         [ph("Module"), ph("Description"), ph("Status")],
         [p("Lead Management"),  p("Full CRUD, assignment, scoring, bulk actions, CSV import"), p("Complete", TC_A)],
@@ -525,7 +525,7 @@ def build():
     add(sp(0.2))
 
     # Column widths for endpoint tables
-    ew = [1.3*cm, 4.5*cm, 1.5*cm, CW - 7.3*cm]
+    ew = [1.7*cm, 4.5*cm, 1.8*cm, CW - 8.0*cm]
 
     def ep_table(group_name, prefix, endpoints):
         add(Paragraph(f"{group_name}  —  {prefix}", H3))
@@ -678,7 +678,7 @@ def build():
         "All protected routes use the ProtectedRoute component with minLevel checks.", BODY))
     add(sp(0.2))
 
-    c1, c2, c3, c4 = 4.0*cm, 4.0*cm, 1.5*cm, CW - 9.5*cm
+    c1, c2, c3, c4 = 4.7*cm, 4.0*cm, 2.0*cm, CW - 10.7*cm
     pages = [
         [ph("Route"),              ph("Component"),            ph("Access"), ph("Description")],
         [p("/login",TC_C),         p("LoginPage"),             p("Public"),  p("Login with demo credential hints")],
@@ -903,8 +903,8 @@ def build():
     c1e, c2e, c3e, c4e = 4.8*cm, 3.2*cm, 1.8*cm, CW - 9.8*cm
     env_rows = [
         [ph("Variable"),                ph("Default / Example"),          ph("Required"), ph("Purpose")],
-        [p("DATABASE_URL",TC_C),        p("mysql+aiomysql://user:pass@localhost/tharamac_crm"), p("Yes"),    p("Async MySQL connection for FastAPI routes")],
-        [p("DATABASE_URL_SYNC",TC_C),   p("mysql+pymysql://user:pass@localhost/tharamac_crm"), p("Yes"),    p("Synchronous connection for Celery tasks")],
+        [p("DATABASE_URL",TC_C),        p("mysql+aiomysql://user:pass@host/tharamac_crm"), p("Yes"),    p("Async MySQL connection for FastAPI routes")],
+        [p("DATABASE_URL_SYNC",TC_C),   p("mysql+pymysql://user:pass@host/tharamac_crm"), p("Yes"),    p("Synchronous connection for Celery tasks")],
         [p("JWT_SECRET_KEY",TC_C),      p("change-this-in-production"),   p("Yes"),       p("HMAC secret for JWT token signing (use 256-bit random)")],
         [p("JWT_ACCESS_EXPIRY_MINUTES",TC_C), p("30"),                   p("No"),        p("Access token lifetime in minutes")],
         [p("JWT_REFRESH_EXPIRY_DAYS",TC_C),  p("7"),                    p("No"),        p("Refresh token lifetime in days")],
@@ -916,7 +916,7 @@ def build():
         [p("TWILIO_ACCOUNT_SID",TC_C),  p("ACxxxxxxxxxxxxx"),             p("SMS/WA"),    p("Twilio account SID")],
         [p("TWILIO_AUTH_TOKEN",TC_C),   p("xxxxxxxxxxxxxxx"),             p("SMS/WA"),    p("Twilio auth token")],
         [p("TWILIO_FROM_NUMBER",TC_C),  p("+14155238886"),                p("SMS"),       p("Twilio sender phone number")],
-        [p("TELEGRAM_BOT_TOKEN",TC_C),  p("123456:ABCDxxxxxxxx"),         p("Telegram"),  p("Bot token from @BotFather on Telegram")],
+        [p("TELEGRAM_BOT_TOKEN",TC_C),  p("123456:ABCDxxxx"),         p("Telegram"),  p("Bot token from @BotFather on Telegram")],
         [p("CORS_ORIGINS",TC_C),        p("http://localhost:5173"),        p("Yes"),       p("Comma-separated allowed origins")],
         [p("ESCALATION_SLA_HOURS",TC_C),p("4"),                           p("No"),        p("Hours until SLA breach alert fires for uncontacted leads")],
         [p("COMPANY_NAME",TC_C),        p("Tharamac"),                    p("No"),        p("Shown in emails and PDFs")],
@@ -963,9 +963,9 @@ def build():
     step(4, "Wait for API startup",    "docker-compose logs -f api   # wait for 'Application startup complete'")
     step(5, "Seed the database",       "docker-compose exec api python seed.py")
     step(6, "Open browser",            "http://localhost:5173")
-    add(PageBreak())
 
     # ── 14. DEMO CREDENTIALS ───────────────────────────────────────────────────
+    add(PageBreak())
     add(Paragraph("14. Demo Credentials & Seed Data", H1))
     add(HR(C_PRIMARY, 1.5))
     add(sp(0.1))
